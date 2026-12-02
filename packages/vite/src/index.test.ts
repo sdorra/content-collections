@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   createBuilder: vi.fn(),
   on: vi.fn(),
   sync: vi.fn(),
+  unsubscribe: vi.fn(),
+  watch: vi.fn(),
   watchPaths: vi.fn(),
 }));
 
@@ -34,12 +36,12 @@ async function startDevServer() {
   await (plugin.configResolved as (config: ResolvedConfig) => unknown)(
     config as unknown as ResolvedConfig,
   );
-  (plugin.configureServer as (server: ViteDevServer) => unknown)({
+  await (plugin.configureServer as (server: ViteDevServer) => unknown)({
     config,
     watcher,
   } as unknown as ViteDevServer);
 
-  return watcher;
+  return { plugin, watcher };
 }
 
 describe("contentCollectionsPlugin", () => {
@@ -47,6 +49,8 @@ describe("contentCollectionsPlugin", () => {
     vi.clearAllMocks();
 
     mocks.sync.mockResolvedValue(false);
+    mocks.unsubscribe.mockResolvedValue(undefined);
+    mocks.watch.mockResolvedValue({ unsubscribe: mocks.unsubscribe });
     mocks.watchPaths.mockReturnValue([root, shared]);
     mocks.createBuilder.mockResolvedValue({
       on: mocks.on,
@@ -56,7 +60,7 @@ describe("contentCollectionsPlugin", () => {
   });
 
   it("syncs files reported by the Vite watcher", async () => {
-    const watcher = await startDevServer();
+    const { watcher } = await startDevServer();
     const filePath = path.join(root, "posts", "post.md");
 
     watcher.emit("add", filePath);
@@ -73,7 +77,7 @@ describe("contentCollectionsPlugin", () => {
   // Vite already watches its root, and adding a watched path again makes it
   // report new files twice.
   it("watches collection paths outside the Vite root once, also after a change", async () => {
-    const watcher = await startDevServer();
+    const { watcher } = await startDevServer();
 
     expect(watcher.add.mock.calls).toEqual([[[shared]]]);
 
@@ -86,5 +90,24 @@ describe("contentCollectionsPlugin", () => {
       expect(mocks.watchPaths).toHaveBeenCalledTimes(3);
     });
     expect(watcher.add.mock.calls).toEqual([[[shared]], [[moved]]]);
+  });
+
+  // The peer dependency allows older versions of @content-collections/core
+  // without watchPaths, those must still be watched by the builder itself.
+  it("falls back to the builder watcher if watchPaths is not available", async () => {
+    mocks.createBuilder.mockResolvedValue({
+      on: mocks.on,
+      sync: mocks.sync,
+      watch: mocks.watch,
+    });
+
+    const { plugin, watcher } = await startDevServer();
+
+    expect(mocks.watch).toHaveBeenCalledOnce();
+    expect(watcher.add).not.toHaveBeenCalled();
+    expect(watcher.listenerCount("change")).toBe(0);
+
+    await (plugin.closeBundle as () => unknown)();
+    expect(mocks.unsubscribe).toHaveBeenCalledOnce();
   });
 });

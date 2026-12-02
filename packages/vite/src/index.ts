@@ -24,12 +24,15 @@ function resolveConfigPath(root: string, configPath: string) {
   return configPath;
 }
 
+type WatcherSubscription = Awaited<ReturnType<Builder["watch"]>>;
+
 export default function contentCollectionsPlugin(
   options: Partial<Options> = {},
 ): Plugin {
   const pluginOptions = { ...defaultOptions, ...options };
 
   let builder: Builder;
+  let watcherSubscription: WatcherSubscription | undefined;
 
   function isEnabled(config: UserConfig) {
     return options.isEnabled ? options.isEnabled(config) : true;
@@ -114,12 +117,20 @@ export default function contentCollectionsPlugin(
       return;
     },
 
-    configureServer(server) {
+    async configureServer(server) {
       if (!builder) {
         return;
       }
 
       console.log("Start watching");
+
+      // The peer dependency allows older versions of @content-collections/core,
+      // which do not expose watchPaths. Fall back to the builder's own watcher.
+      if (typeof builder.watchPaths !== "function") {
+        watcherSubscription = await builder.watch();
+        return;
+      }
+
       const addedPaths = new Set<string>();
 
       const watchCollectionPaths = () => {
@@ -154,6 +165,13 @@ export default function contentCollectionsPlugin(
       server.watcher.on("add", sync("create"));
       server.watcher.on("change", sync("update"));
       server.watcher.on("unlink", sync("delete"));
+    },
+
+    async closeBundle() {
+      // only set by the fallback for older versions of @content-collections/core
+      const subscription = watcherSubscription;
+      watcherSubscription = undefined;
+      await subscription?.unsubscribe();
     },
   };
 }
