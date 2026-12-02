@@ -1,5 +1,6 @@
 import type { Watcher } from "src/watcher";
 import { afterEach, describe, expect, vi } from "vitest";
+import { join } from "node:path";
 import { z } from "zod";
 import { defineCollection, defineConfig, defineSingleton } from "../config";
 import { hiddenWorkspaceTest, workspaceTest } from "./workspace";
@@ -725,3 +726,60 @@ describe(
     );
   },
 );
+
+describe("watch paths", () => {
+  workspaceTest(
+    "should return the directories of collections, singletons and the configuration",
+    async ({ workspaceBuilder, workspacePath }) => {
+      const movies = defineCollection({
+        name: "movies",
+        directory: "content/movies",
+        include: "*.json",
+        parser: "json",
+        schema: z.object({
+          name: z.string(),
+        }),
+      });
+
+      // nested inside the movies directory, must not be watched twice
+      const reviews = defineCollection({
+        name: "reviews",
+        directory: "content/movies/reviews",
+        include: "*.json",
+        parser: "json",
+        schema: z.object({
+          rating: z.number(),
+        }),
+      });
+
+      const settings = defineSingleton({
+        name: "settings",
+        filePath: "data/settings.json",
+        parser: "json",
+        schema: z.object({
+          title: z.string(),
+        }),
+      });
+
+      const config = defineConfig({
+        content: [movies, reviews, settings],
+      });
+
+      const workspace = workspaceBuilder(config, {
+        configurationPath: "config/content-collections.ts",
+      });
+
+      workspace.file("data/settings.json", `{ "title": "Movies" }`);
+
+      const { builder } = await workspace.build();
+
+      expect(builder.watchPaths().sort()).toEqual(
+        [
+          join(workspacePath, "config"),
+          join(workspacePath, "content", "movies"),
+          join(workspacePath, "data"),
+        ].sort(),
+      );
+    },
+  );
+});
