@@ -1,5 +1,12 @@
 # @content-collections/integrations
 
+## 0.6.0
+
+### Minor Changes
+
+- [#826](https://github.com/sdorra/content-collections/pull/826) [`cea8d2d`](https://github.com/sdorra/content-collections/commit/cea8d2d05aae377bf6e56f8b5759a0aaaef1b50c) Thanks [@sdorra](https://github.com/sdorra)! - Use the Vite logger instead of `console.log` (#823).
+  `configureLogging` accepts a `logger` option, which defaults to the console.
+
 ## 0.5.0
 
 ### Minor Changes

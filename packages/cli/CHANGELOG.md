@@ -1,5 +1,12 @@
 # @content-collections/cli
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies [[`cea8d2d`](https://github.com/sdorra/content-collections/commit/cea8d2d05aae377bf6e56f8b5759a0aaaef1b50c)]:
+  - @content-collections/integrations@0.6.0
+
 ## 0.1.9
 
 ### Patch Changes
