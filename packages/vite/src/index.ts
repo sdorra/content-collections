@@ -3,9 +3,12 @@ import {
   createBuilder,
   type Modification,
 } from "@content-collections/core";
-import { configureLogging } from "@content-collections/integrations";
+import {
+  configureLogging,
+  type Logger,
+} from "@content-collections/integrations";
 import path from "node:path";
-import type { Plugin, UserConfig } from "vite";
+import type { Plugin, ResolvedConfig, UserConfig } from "vite";
 
 export type Options = {
   configPath: string;
@@ -24,6 +27,17 @@ function resolveConfigPath(root: string, configPath: string) {
   return configPath;
 }
 
+// Vite only adds a timestamp together with its own "[vite]" tag,
+// so we prefix our messages ourselves.
+function createViteLogger(logger: ResolvedConfig["logger"]): Logger {
+  const prefix = (message: string) => `[content-collections] ${message}`;
+  return {
+    info: (message) => logger.info(prefix(message)),
+    warn: (message) => logger.warn(prefix(message)),
+    error: (message) => logger.error(prefix(message)),
+  };
+}
+
 type WatcherSubscription = Awaited<ReturnType<Builder["watch"]>>;
 
 export default function contentCollectionsPlugin(
@@ -32,6 +46,7 @@ export default function contentCollectionsPlugin(
   const pluginOptions = { ...defaultOptions, ...options };
 
   let builder: Builder;
+  let logger: Logger;
   let watcherSubscription: WatcherSubscription | undefined;
 
   function isEnabled(config: UserConfig) {
@@ -91,18 +106,23 @@ export default function contentCollectionsPlugin(
       return configPatch;
     },
 
-    async configResolved(config: any) {
-      if (!isEnabled(config)) {
+    async configResolved(config: ResolvedConfig) {
+      // the public isEnabled option is typed with UserConfig,
+      // but has always received the resolved config
+      if (!isEnabled(config as unknown as UserConfig)) {
         return;
       }
+      // configResolved is called with `this: void`,
+      // so we have to use the logger of the resolved config
+      logger = createViteLogger(config.logger);
+
       let configPath = resolveConfigPath(config.root, pluginOptions.configPath);
-      console.log(
-        "Starting content-collections with config",
-        path.relative(process.cwd(), configPath),
+      logger.info(
+        `Starting content-collections with config ${path.relative(process.cwd(), configPath)}`,
       );
 
       builder = await createBuilder(configPath);
-      configureLogging(builder);
+      configureLogging(builder, { logger });
 
       return;
     },
@@ -112,7 +132,7 @@ export default function contentCollectionsPlugin(
         return;
       }
 
-      console.log("Start initial build");
+      logger.info("Start initial build");
       await builder.build();
       return;
     },
@@ -122,7 +142,7 @@ export default function contentCollectionsPlugin(
         return;
       }
 
-      console.log("Start watching");
+      logger.info("Start watching");
 
       // The peer dependency allows older versions of @content-collections/core,
       // which do not expose watchPaths. Fall back to the builder's own watcher.
@@ -156,9 +176,7 @@ export default function contentCollectionsPlugin(
             watchCollectionPaths();
           }
         } catch (error) {
-          server.config.logger.error(
-            `content-collections: failed to sync ${filePath}: ${error}`,
-          );
+          logger.error(`failed to sync ${filePath}: ${error}`);
         }
       };
 

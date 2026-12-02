@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import path from "node:path";
 import type { ResolvedConfig, ViteDevServer } from "vite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { configureLogging } from "@content-collections/integrations";
 import contentCollectionsPlugin from "./index.js";
 
 const mocks = vi.hoisted(() => ({
@@ -30,7 +31,8 @@ const configPath = path.join(root, "content-collections.ts");
 // A fake watcher records exactly what the plugin adds, on every platform.
 async function startDevServer() {
   const watcher = Object.assign(new EventEmitter(), { add: vi.fn() });
-  const config = { root, logger: { error: vi.fn() } };
+  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+  const config = { root, logger };
 
   const plugin = contentCollectionsPlugin();
   await (plugin.configResolved as (config: ResolvedConfig) => unknown)(
@@ -41,7 +43,7 @@ async function startDevServer() {
     watcher,
   } as unknown as ViteDevServer);
 
-  return { plugin, watcher };
+  return { plugin, watcher, logger };
 }
 
 describe("contentCollectionsPlugin", () => {
@@ -109,5 +111,33 @@ describe("contentCollectionsPlugin", () => {
 
     await (plugin.closeBundle as () => unknown)();
     expect(mocks.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it("logs through the Vite logger, also for the shared logging setup", async () => {
+    const { logger } = await startDevServer();
+
+    expect(logger.info).toHaveBeenCalledWith(
+      `[content-collections] Starting content-collections with config ${path.relative(process.cwd(), configPath)}`,
+    );
+
+    const options = vi.mocked(configureLogging).mock.calls[0]?.[1];
+    options?.logger?.warn("careful");
+    options?.logger?.error("broken");
+
+    expect(logger.warn).toHaveBeenCalledWith("[content-collections] careful");
+    expect(logger.error).toHaveBeenCalledWith("[content-collections] broken");
+  });
+
+  it("reports failed syncs through the Vite logger", async () => {
+    mocks.sync.mockRejectedValue(new Error("boom"));
+    const { watcher, logger } = await startDevServer();
+    const filePath = path.join(root, "posts", "post.md");
+
+    watcher.emit("change", filePath);
+    await vi.waitFor(() =>
+      expect(logger.error).toHaveBeenCalledWith(
+        `[content-collections] failed to sync ${filePath}: Error: boom`,
+      ),
+    );
   });
 });
