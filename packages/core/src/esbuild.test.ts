@@ -81,6 +81,15 @@ describe("esbuild", () => {
     expect(output).toBe("hello world");
   });
 
+  // e.g. SvelteKit 3 extends "$app/tsconfig", which only exists after "svelte-kit sync"
+  tmpdirTest(
+    "should compile if tsconfig extends cannot be resolved",
+    async ({ tmpdir }) => {
+      const output = await compileAndImportFile(tmpdir, "unresolvableExtends");
+      expect(output).toBe("hello world");
+    },
+  );
+
   tmpdirTest("should compile with dynamic import", async ({ tmpdir }) => {
     const output = await compileAndImportFile(tmpdir, "dynamicImport");
     expect(await output()).toBe("hello world");
