@@ -422,7 +422,7 @@ importers:
         specifier: 0.1.10
         version: link:../../packages/cli
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       arktype:
         specifier: ^2.1.20
@@ -450,7 +450,7 @@ importers:
         specifier: 0.1.10
         version: link:../../packages/cli
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       zod:
         specifier: ^3.24.4
@@ -475,7 +475,7 @@ importers:
   samples/markdown:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/markdown':
         specifier: 0.1.4
@@ -528,7 +528,7 @@ importers:
         version: 3.25.48
     devDependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/mdx':
         specifier: 0.2.2
@@ -558,7 +558,7 @@ importers:
   samples/next:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
         specifier: 0.2.12
@@ -598,7 +598,7 @@ importers:
   samples/next-mdx-dynamic-import:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
         specifier: 0.2.12
@@ -659,7 +659,7 @@ importers:
   samples/next-mdx-static-import:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
         specifier: 0.2.12
@@ -720,7 +720,7 @@ importers:
   samples/next-pages:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/mdx':
         specifier: 0.2.2
@@ -770,7 +770,7 @@ importers:
         specifier: ^1.19.2
         version: 1.19.2(@types/node@22.19.13)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.60.1)(terser@5.31.0)(tsx@4.19.2)(typescript@5.5.4)(yaml@2.9.1)
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -809,7 +809,7 @@ importers:
   samples/react-markdown:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -849,7 +849,7 @@ importers:
   samples/react-router:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/markdown':
         specifier: 0.1.4
@@ -932,7 +932,7 @@ importers:
         version: 3.25.48
     devDependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -1014,7 +1014,7 @@ importers:
         version: 3.25.48
     devDependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/remix-vite':
         specifier: 0.3.0
@@ -1068,7 +1068,7 @@ importers:
         specifier: 0.1.10
         version: link:../../packages/cli
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       zod:
         specifier: ^3.24.4
@@ -1093,7 +1093,7 @@ importers:
   samples/solid:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/markdown':
         specifier: 0.1.4
@@ -1121,7 +1121,7 @@ importers:
         version: 3.25.48
     devDependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/markdown':
         specifier: 0.1.4
@@ -1179,7 +1179,7 @@ importers:
         version: 3.25.76
     devDependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -1231,7 +1231,7 @@ importers:
         specifier: ^1.70.2
         version: 1.70.2(@types/node@22.20.7)(vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))(workerd@1.20261123.1)(wrangler@4.168.0(@types/node@22.20.7)(vitest@4.1.11))
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -1276,7 +1276,7 @@ importers:
         specifier: 0.1.10
         version: link:../../packages/cli
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       valibot:
         specifier: ^1.2.0
@@ -1301,7 +1301,7 @@ importers:
   samples/vite:
     dependencies:
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/vite':
         specifier: 0.3.2
@@ -1341,7 +1341,7 @@ importers:
         specifier: 0.1.10
         version: link:../../packages/cli
       '@content-collections/core':
-        specifier: 0.15.4
+        specifier: 0.15.5
         version: link:../../packages/core
       xml2js:
         specifier: ^0.6.2

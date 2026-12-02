@@ -1,5 +1,11 @@
 # @content-collections/installer
 
+## 0.6.0
+
+### Minor Changes
+
+- [#827](https://github.com/sdorra/content-collections/pull/827) [`36089c4`](https://github.com/sdorra/content-collections/commit/36089c4f5ca9c96d5fc694d5ce83ad5aef6b693a) Thanks [@teemingc](https://github.com/teemingc)! - Support SvelteKit 3: add a `#content-collections` subpath import to `package.json` instead of an alias to `svelte.config.js`
+
 ## 0.5.0
 
 ### Minor Changes
