@@ -231,6 +231,9 @@ importers:
       typescript:
         specifier: ^5.5.4
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@20.14.9)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.9)(vite@8.3.8(@types/node@20.14.9)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))
 
   packages/markdown:
     dependencies:
@@ -14779,7 +14782,7 @@ snapshots:
   '@jridgewell/trace-mapping@0.3.31':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@jridgewell/trace-mapping@0.3.9':
     dependencies:
@@ -16755,7 +16758,7 @@ snapshots:
   '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.53.5)(vite@7.3.1(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1)))(svelte@5.53.5)(vite@7.3.1(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))':
     dependencies:
       '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.53.5)(vite@7.3.1(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))
-      obug: 2.1.1
+      obug: 2.2.1
       svelte: 5.53.5
       vite: 7.3.1(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1)
 
@@ -17956,7 +17959,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.11(@types/node@20.14.9)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.9)(vite@8.3.8(@types/node@20.14.9)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))
+      vitest: 4.1.11(@types/node@20.14.9)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.9)(vite@8.3.8(@types/node@20.14.9)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.31.0)(tsx@4.19.2)(yaml@2.9.1))
 
   '@vitest/expect@4.1.11':
     dependencies:
@@ -20084,7 +20087,7 @@ snapshots:
 
   esrap@2.2.3:
     dependencies:
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   esrecurse@4.3.0:
     dependencies:
