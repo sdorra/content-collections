@@ -1,5 +1,11 @@
 # @content-collections/core
 
+## 0.15.5
+
+### Patch Changes
+
+- [#840](https://github.com/sdorra/content-collections/pull/840) [`082848d`](https://github.com/sdorra/content-collections/commit/082848d93de8772cacab8c4433f668851fe36d73) Thanks [@sdorra](https://github.com/sdorra)! - Do not fail if the `tsconfig.json` extends a file which could not be resolved, e.g. `$app/tsconfig` of SvelteKit 3 before `svelte-kit sync` was executed (#827).
+
 ## 0.15.4
 
 ### Patch Changes

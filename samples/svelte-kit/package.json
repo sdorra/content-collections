@@ -12,7 +12,7 @@
     "#content-collections": "./.content-collections/generated/index.js"
   },
   "devDependencies": {
-    "@content-collections/core": "0.15.4",
+    "@content-collections/core": "0.15.5",
     "@content-collections/markdown": "0.1.4",
     "@content-collections/vite": "0.3.2",
     "@sveltejs/adapter-auto": "^8.0.1",

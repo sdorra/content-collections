@@ -1,5 +1,12 @@
 # content-collections
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`36089c4`](https://github.com/sdorra/content-collections/commit/36089c4f5ca9c96d5fc694d5ce83ad5aef6b693a)]:
+  - @content-collections/installer@0.6.0
+
 ## 0.2.1
 
 ### Patch Changes

@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.70.2",
-    "@content-collections/core": "0.15.4",
+    "@content-collections/core": "0.15.5",
     "@content-collections/vite": "0.3.2",
     "@types/mdx": "^2.0.14",
     "@types/node": "^22.20.7",
