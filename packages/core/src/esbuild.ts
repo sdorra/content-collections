@@ -6,10 +6,21 @@ import { fileURLToPath } from 'node:url';
 // the code to handle externals is mostly the one which is used by the awesome tsup project
 // https://github.com/egoist/tsup
 
+function safeLoadTsConfig(directory?: string) {
+  try {
+    return directory ? loadTsConfig(directory) : loadTsConfig();
+  } catch {
+    // the tsconfig could extend a file which does not exist yet,
+    // e.g. SvelteKit 3 extends "$app/tsconfig" which is created by "svelte-kit sync".
+    // The paths are only used to detect aliases, so we can continue without them.
+    return null;
+  }
+}
+
 function tsconfigResolvePaths(configPath: string) {
-  let tsconfig = loadTsConfig(dirname(configPath));
+  let tsconfig = safeLoadTsConfig(dirname(configPath));
   if (!tsconfig) {
-    tsconfig = loadTsConfig();
+    tsconfig = safeLoadTsConfig();
   }
   return tsconfig?.data?.compilerOptions?.paths || {};
 }
