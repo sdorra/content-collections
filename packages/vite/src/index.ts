@@ -1,4 +1,8 @@
-import { Builder, createBuilder } from "@content-collections/core";
+import {
+  Builder,
+  createBuilder,
+  type Modification,
+} from "@content-collections/core";
 import { configureLogging } from "@content-collections/integrations";
 import path from "node:path";
 import type { Plugin, UserConfig } from "vite";
@@ -113,20 +117,61 @@ export default function contentCollectionsPlugin(
       return;
     },
 
-    async configureServer() {
+    async configureServer(server) {
       if (!builder) {
         return;
       }
+
       console.log("Start watching");
-      watcherSubscription = await builder.watch();
-      return;
+
+      // The peer dependency allows older versions of @content-collections/core,
+      // which do not expose watchPaths. Fall back to the builder's own watcher.
+      if (typeof builder.watchPaths !== "function") {
+        watcherSubscription = await builder.watch();
+        return;
+      }
+
+      const addedPaths = new Set<string>();
+
+      const watchCollectionPaths = () => {
+        const paths = builder.watchPaths().filter((watchPath) => {
+          const relativePath = path.relative(server.config.root, watchPath);
+          const insideRoot =
+            !relativePath.startsWith("..") && !path.isAbsolute(relativePath);
+
+          return !insideRoot && !addedPaths.has(watchPath);
+        });
+
+        if (paths.length > 0) {
+          paths.forEach((watchPath) => addedPaths.add(watchPath));
+          server.watcher.add(paths);
+        }
+      };
+
+      watchCollectionPaths();
+
+      const sync = (modification: Modification) => async (filePath: string) => {
+        try {
+          if (await builder.sync(modification, filePath)) {
+            watchCollectionPaths();
+          }
+        } catch (error) {
+          server.config.logger.error(
+            `content-collections: failed to sync ${filePath}: ${error}`,
+          );
+        }
+      };
+
+      server.watcher.on("add", sync("create"));
+      server.watcher.on("change", sync("update"));
+      server.watcher.on("unlink", sync("delete"));
     },
 
     async closeBundle() {
+      // only set by the fallback for older versions of @content-collections/core
       const subscription = watcherSubscription;
       watcherSubscription = undefined;
       await subscription?.unsubscribe();
-      return;
     },
   };
 }

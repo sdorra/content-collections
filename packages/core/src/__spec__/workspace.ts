@@ -295,6 +295,7 @@ type GeneratedReturnType<TConfig, TCollection> =
 
 export type Executor<TConfig extends AnyConfiguration | string> = {
   configurationPath: string;
+  builder: Builder;
   collection: <TCollection extends CollectionNameOrString<TConfig>>(
     name: TCollection,
   ) => Promise<Array<GeneratedReturnType<TConfig, TCollection>>>;
