@@ -1,5 +1,16 @@
 # @content-collections/vite
 
+## 0.3.2
+
+### Patch Changes
+
+- [#837](https://github.com/sdorra/content-collections/pull/837) [`dbe977a`](https://github.com/sdorra/content-collections/commit/dbe977a2eeddab8b591277f0a5530dbf35649761) Thanks [@phibr0](https://github.com/phibr0)! - The Vite plugin now uses the Vite dev server's watcher instead of starting its own. The builder exposes `watchPaths()` so integrations with their own watcher can watch the same paths.
+
+- [#826](https://github.com/sdorra/content-collections/pull/826) [`cea8d2d`](https://github.com/sdorra/content-collections/commit/cea8d2d05aae377bf6e56f8b5759a0aaaef1b50c) Thanks [@sdorra](https://github.com/sdorra)! - Use the Vite logger instead of `console.log` (#823).
+  `configureLogging` accepts a `logger` option, which defaults to the console.
+- Updated dependencies [[`cea8d2d`](https://github.com/sdorra/content-collections/commit/cea8d2d05aae377bf6e56f8b5759a0aaaef1b50c)]:
+  - @content-collections/integrations@0.6.0
+
 ## 0.3.1
 
 ### Patch Changes

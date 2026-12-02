@@ -1,5 +1,11 @@
 # @content-collections/core
 
+## 0.15.4
+
+### Patch Changes
+
+- [#837](https://github.com/sdorra/content-collections/pull/837) [`dbe977a`](https://github.com/sdorra/content-collections/commit/dbe977a2eeddab8b591277f0a5530dbf35649761) Thanks [@phibr0](https://github.com/phibr0)! - The Vite plugin now uses the Vite dev server's watcher instead of starting its own. The builder exposes `watchPaths()` so integrations with their own watcher can watch the same paths.
+
 ## 0.15.3
 
 ### Patch Changes
