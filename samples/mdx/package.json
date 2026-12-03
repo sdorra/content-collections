@@ -8,9 +8,9 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "next": "14.2.35",
-    "react": "^18",
-    "react-dom": "^18",
+    "next": "16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "zod": "^3.24.4"
   },
   "devDependencies": {
@@ -18,10 +18,8 @@
     "@content-collections/mdx": "0.2.2",
     "@content-collections/next": "0.2.12",
     "@types/node": "^20",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.26",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "typescript": "^5"
   }
 }

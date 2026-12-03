@@ -4,7 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "lint": "next lint",
     "test": "playwright test"
   },
   "dependencies": {
@@ -12,15 +11,15 @@
     "@content-collections/mdx": "0.2.2",
     "@content-collections/next": "0.2.12",
     "@content-collections/sample-theme": "0.1.0",
-    "next": "14.2.35",
-    "react": "^18",
-    "react-dom": "^18",
+    "next": "16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "zod": "^3.24.4"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "typescript": "^5"
   }
 }
