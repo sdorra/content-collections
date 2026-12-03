@@ -1,7 +1,7 @@
 "use client";
 
 import { Editor } from "@/components/Editor";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { SampleChooser } from "./SampleChooser";
 
 type Sample = {
