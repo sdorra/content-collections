@@ -43,7 +43,7 @@
   "dependencies": {
     "@babel/parser": "^7.25.9",
     "comment-json": "^4.2.5",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.0",
     "package-manager-detector": "^0.2.0",
     "recast": "^0.23.9"
   }
