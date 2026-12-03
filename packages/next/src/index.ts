@@ -11,13 +11,17 @@ const defaultOptions: Options = {
 
 const initializedState: Record<string, boolean> = {};
 
+type NextConfigObject = Partial<NextConfig>;
+
+type NextConfigFunction = (
+  phase: string,
+  defaults: { defaultConfig: NextConfig },
+) => NextConfigObject | Promise<NextConfigObject>;
+
 type NextConfigInput =
-  | Partial<NextConfig>
-  | Promise<Partial<NextConfig>>
-  | ((
-      phase: string,
-      defaults: { defaultConfig: NextConfig },
-    ) => Partial<NextConfig> | Promise<Partial<NextConfig>>);
+  | NextConfigObject
+  | Promise<NextConfigObject>
+  | NextConfigFunction;
 
 export function createContentCollectionPlugin(pluginOptions: Options) {
   const [command] = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
@@ -37,9 +41,7 @@ export function createContentCollectionPlugin(pluginOptions: Options) {
     // check if command is NOT set (next-start) and we are in development mode
     typeof command === "undefined" && process.env.NODE_ENV === "development";
 
-  return async function withContentCollectionsPlugin(
-    nextConfig: NextConfigInput = {},
-  ): Promise<Partial<NextConfig>> {
+  async function initialize() {
     if (isBuild || isDev || isTypegen) {
       // In dev, avoid re-running in re-spawned child whose parent is PID 1
 
@@ -72,9 +74,31 @@ export function createContentCollectionPlugin(pluginOptions: Options) {
         }
       }
     }
+  }
 
-    return nextConfig;
-  };
+  function withContentCollectionsPlugin(
+    nextConfig: NextConfigFunction,
+  ): NextConfigFunction;
+  function withContentCollectionsPlugin(
+    nextConfig?: NextConfigObject | Promise<NextConfigObject>,
+  ): Promise<NextConfigObject>;
+  function withContentCollectionsPlugin(
+    nextConfig: NextConfigInput = {},
+  ): NextConfigFunction | Promise<NextConfigObject> {
+    if (typeof nextConfig === "function") {
+      // next.js calls config functions with the phase and the default config,
+      // so we have to return a function as well, a promise which resolves to a
+      // function would not be called by next.js
+      return async (phase, defaults) => {
+        await initialize();
+        return nextConfig(phase, defaults);
+      };
+    }
+
+    return initialize().then(() => nextConfig);
+  }
+
+  return withContentCollectionsPlugin;
 }
 
 export const withContentCollections =
