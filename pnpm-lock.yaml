@@ -534,7 +534,7 @@ importers:
         specifier: 0.2.2
         version: link:../../packages/mdx
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@types/node':
         specifier: ^20
@@ -561,7 +561,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       next:
         specifier: 16.5.0
@@ -595,7 +595,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
@@ -656,7 +656,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
@@ -720,7 +720,7 @@ importers:
         specifier: 0.2.2
         version: link:../../packages/mdx
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
@@ -20110,7 +20110,7 @@ snapshots:
       eslint: 8.57.0
       eslint-import-resolver-node: 0.3.9
       eslint-import-resolver-typescript: 3.9.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint@8.57.0))(eslint@8.57.0)
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1)(eslint@8.57.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint@8.57.0))(eslint@8.57.0))(eslint@8.57.0)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@8.57.0)
       eslint-plugin-react: 7.37.4(eslint@8.57.0)
       eslint-plugin-react-hooks: 7.1.1(eslint@8.57.0)
@@ -20177,7 +20177,7 @@ snapshots:
       stable-hash: 0.0.5
       tinyglobby: 0.2.17
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1)(eslint@8.57.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint@8.57.0))(eslint@8.57.0))(eslint@8.57.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -20272,7 +20272,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1)(eslint@8.57.0):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.9.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.3(eslint@8.57.0)(typescript@5.9.3))(eslint@8.57.0))(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.9
