@@ -2,12 +2,13 @@ import { allPosts } from "content-collections";
 import { notFound } from "next/navigation";
 
 type Props = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
-export default async function Post({ params: { slug } }: Props) {
+export default async function Post({ params }: Props) {
+  const { slug } = await params;
   const post = allPosts.find((post) => post.slug === slug);
   if (!post) {
     return notFound();
