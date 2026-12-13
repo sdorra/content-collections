@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createDefaultImport, createNamedImport, isImport } from "./import";
 
 type Options = {
   key: string;
@@ -13,9 +14,72 @@ export type CacheFn = <TInput, TOutput>(
   options?: Options,
 ) => Promise<TOutput>;
 
+// Must be changed whenever the format of the cache files changes,
+// to ensure that files which are written in another format are never read.
+const formatVersion = "2";
+
+type ImportLocation = Array<string>;
+
+type CacheEntry = {
+  value: unknown;
+  // The marker of an import does not survive the serialization to json,
+  // so the locations of the imports are stored next to the value.
+  // The value itself is never able to declare an import, which ensures that
+  // cached content can not turn into an import.
+  imports: Array<ImportLocation>;
+};
+
+function findImports(
+  value: unknown,
+  location: ImportLocation = [],
+): Array<ImportLocation> {
+  if (isImport(value)) {
+    return [location];
+  }
+
+  if (typeof value !== "object" || value === null) {
+    return [];
+  }
+
+  return Object.entries(value).flatMap(([key, child]) =>
+    findImports(child, [...location, key]),
+  );
+}
+
+function serializeEntry(value: unknown): string {
+  const entry: CacheEntry = { value, imports: findImports(value) };
+  return JSON.stringify(entry);
+}
+
+function restoreImport(imp: { path: string; name?: string }) {
+  return imp.name === undefined
+    ? createDefaultImport(imp.path)
+    : createNamedImport(imp.name, imp.path);
+}
+
+// returns any, because the type of the value is defined by the caller of the cache
+function deserializeEntry(content: string): any {
+  const entry: CacheEntry = JSON.parse(content);
+
+  for (const location of entry.imports) {
+    // an import with an empty location is the value itself,
+    // in this case the entry is the parent of the import
+    let parent: any = entry;
+    let key = "value";
+    for (const next of location) {
+      parent = parent[key];
+      key = next;
+    }
+    parent[key] = restoreImport(parent[key]);
+  }
+
+  return entry.value;
+}
+
 function createKey(config: string, input: unknown, key: string): string {
   return (
     createHash("sha256")
+      .update(formatVersion)
       // we add the config hash to the input hash to ensure that the cache is
       // invalidated when the config changes
       .update(config)
@@ -104,7 +168,7 @@ export async function createCacheManager(
       if (fileMapping?.includes(key) || newFileMapping.includes(key)) {
         if (existsSync(filePath)) {
           try {
-            return JSON.parse(await readFile(filePath, "utf-8"));
+            return deserializeEntry(await readFile(filePath, "utf-8"));
           } catch (e) {
             console.error(
               "Failed to parse the cache file. We will recompute the value.",
@@ -118,7 +182,7 @@ export async function createCacheManager(
         await mkdir(directory, { recursive: true });
       }
 
-      await writeFile(filePath, JSON.stringify(output));
+      await writeFile(filePath, serializeEntry(output));
 
       return output;
     };

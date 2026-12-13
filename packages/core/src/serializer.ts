@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import serializeJs from "serialize-javascript";
 import * as z from "zod/mini";
 import { importSchema, isImport, type Import } from "./import";
@@ -47,12 +48,20 @@ function createImport(imp: Import<unknown>, variableName: string): string {
     ? `{ ${imp.name} as ${variableName} }`
     : variableName;
 
-  return `import ${variableDeclaration} from "${imp.path}";\n`;
+  // the path must be written as string literal, otherwise a path with quotes
+  // would be able to break out of the import statement
+  return `import ${variableDeclaration} from ${JSON.stringify(imp.path)};\n`;
 }
 
 export function serialize(value: unknown): string {
   let serializedValue = "";
   let counter = 0;
+
+  // Imports are replaced with a placeholder, which is replaced with the name
+  // of the imported variable after the serialization. The placeholder is random
+  // for each call, to ensure that content is never able to contain it.
+  // Otherwise content would be able to turn a string into code.
+  const placeholder = `__cc_import_${randomUUID()}_`;
 
   function handleImports(item: any, parent?: any, key?: string | number) {
     if (!item || typeof item !== "object") {
@@ -61,10 +70,9 @@ export function serialize(value: unknown): string {
 
     if (isImport(item)) {
       counter++;
-      const variableName = `__v_${counter}`;
-      serializedValue += createImport(item, variableName);
+      serializedValue += createImport(item, `__v_${counter}`);
       if (parent !== undefined && key !== undefined) {
-        parent[key] = variableName;
+        parent[key] = `${placeholder}${counter}`;
       }
       return;
     }
@@ -87,7 +95,7 @@ export function serialize(value: unknown): string {
     space: 2,
     unsafe: true,
     ignoreFunction: true,
-  }).replace(/"__v_(\d+)"/g, (_, index) => {
+  }).replace(new RegExp(`"${placeholder}(\\d+)"`, "g"), (_, index) => {
     return `__v_${index}`;
   });
 
