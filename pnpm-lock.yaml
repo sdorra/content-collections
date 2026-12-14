@@ -536,7 +536,7 @@ importers:
         specifier: 0.2.2
         version: link:../../packages/mdx
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@types/node':
         specifier: ^20
@@ -557,7 +557,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       next:
         specifier: 16.5.0
@@ -591,7 +591,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
@@ -646,7 +646,7 @@ importers:
         specifier: 0.15.5
         version: link:../../packages/core
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
@@ -704,7 +704,7 @@ importers:
         specifier: 0.2.2
         version: link:../../packages/mdx
       '@content-collections/next':
-        specifier: 0.2.12
+        specifier: 0.2.13
         version: link:../../packages/next
       '@content-collections/sample-theme':
         specifier: 0.1.0
