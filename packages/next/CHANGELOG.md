@@ -1,5 +1,11 @@
 # @content-collections/next
 
+## 0.2.13
+
+### Patch Changes
+
+- [#843](https://github.com/sdorra/content-collections/pull/843) [`c65314b`](https://github.com/sdorra/content-collections/commit/c65314b8d1f62e435b5edbac8abfa4513238b55c) Thanks [@sdorra](https://github.com/sdorra)! - Support Next.js 16.5 and call next.config functions passed to withContentCollections with the phase and default config
+
 ## 0.2.12
 
 ### Patch Changes
