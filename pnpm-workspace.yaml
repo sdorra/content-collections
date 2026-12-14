@@ -6,6 +6,17 @@ packages:
 
 linkWorkspacePackages: true
 
+# next imports react in its type declarations but does not declare
+# @types/react, so it would resolve whatever version pnpm hoists.
+# Declaring it as optional peer links the consumer's @types/react instead.
+packageExtensions:
+  next:
+    peerDependencies:
+      "@types/react": "*"
+    peerDependenciesMeta:
+      "@types/react":
+        optional: true
+
 onlyBuiltDependencies:
   - esbuild
   - workerd
