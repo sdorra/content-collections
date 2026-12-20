@@ -102,7 +102,18 @@ export async function createInternalBuilder(
     configuration,
   });
 
-  async function sync(modification: Modification, filePath: string) {
+  let syncQueue: Promise<unknown> = Promise.resolve();
+
+  function sync(modification: Modification, filePath: string) {
+    const task = syncQueue.then(() => handleSync(modification, filePath));
+    syncQueue = task.then(
+      () => undefined,
+      () => undefined,
+    );
+    return task;
+  }
+
+  async function handleSync(modification: Modification, filePath: string) {
     if (configuration.inputPaths.includes(filePath)) {
       if (await onConfigurationChange()) {
         emitter.emit("watcher:config-changed", {
