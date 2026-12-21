@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@content-collections/cli": "0.1.10",
-    "@content-collections/core": "0.15.5",
+    "@content-collections/core": "0.15.6",
     "valibot": "^1.2.0"
   },
   "devDependencies": {
