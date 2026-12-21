@@ -808,6 +808,67 @@ describe(
         });
       },
     );
+
+    workspaceTest(
+      "should not start a new watcher when a configuration reload finishes after unsubscribe",
+      async ({ workspaceBuilder, workspacePath, emitter }) => {
+        const workspace = workspaceBuilder /* ts */ `
+      import { defineCollection, defineConfig } from "@content-collections/core";
+      import { z } from "zod";
+
+      const posts = defineCollection({
+        name: "posts",
+        typeName: "Post",
+        directory: "sources/one",
+        include: "*.md",
+        schema: z.object({
+          title: z.string(),
+          content: z.string(),
+        })
+      });
+
+      export default defineConfig({
+        content: [posts],
+      });
+    `;
+
+        workspace.file(
+          "sources/one/index.md",
+          `
+        ---
+        title: Number One
+        ---
+    `,
+        );
+
+        const { builder } = await workspace.build();
+        const subscription = await workspace.watch();
+
+        let subscribed = 0;
+        emitter.on("watcher:subscribed", () => {
+          subscribed++;
+        });
+
+        const configPath = join(workspacePath, "content-collections.ts");
+        const pendingReload = builder.sync("update", configPath);
+        await subscription.unsubscribe();
+        await pendingReload;
+
+        let builds = 0;
+        emitter.on("builder:end", () => {
+          builds++;
+        });
+
+        await workspace.path("sources/one/second.md").write(`
+        ---
+        title: Number Two
+        ---
+    `);
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect({ subscribed, builds }).toEqual({ subscribed: 0, builds: 0 });
+      },
+    );
   },
 );
 
