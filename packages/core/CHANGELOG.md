@@ -1,5 +1,19 @@
 # @content-collections/core
 
+## 0.15.6
+
+### Patch Changes
+
+- [#853](https://github.com/sdorra/content-collections/pull/853) [`8e294b5`](https://github.com/sdorra/content-collections/commit/8e294b58450e9d0bc8511280c50c793f6a221f71) Thanks [@sdorra](https://github.com/sdorra)! - Write the compiled configuration only once and remove compiled configurations of previous revisions from the cache directory
+
+- [#850](https://github.com/sdorra/content-collections/pull/850) [`b79a97f`](https://github.com/sdorra/content-collections/commit/b79a97fe1b86f5b9dc9d0153b8efca2302a8d4c1) Thanks [@BalderSKY](https://github.com/BalderSKY)! - Reload updated configuration on Bun by importing a content-addressed compiled config file
+
+- [`fdd4d05`](https://github.com/sdorra/content-collections/commit/fdd4d0584da12689094dbf53b48f921a9bd8ad7c) Thanks [@sdorra](https://github.com/sdorra)! - Prevent content from injecting code into the generated collection files. Imports can only be created with `createDefaultImport` and `createNamedImport` and no longer by content which looks like an import, import paths are escaped, export names are validated and strings such as `__v_1` are no longer replaced with a reference to an import. Cached values are recomputed once after the update, because the format of the cache files changed to keep imports which are returned from the `cache` function.
+
+- [#851](https://github.com/sdorra/content-collections/pull/851) [`af2fca7`](https://github.com/sdorra/content-collections/commit/af2fca7637919db4620d6112268affa0f90425eb) Thanks [@BalderSKY](https://github.com/BalderSKY)! - Serialize builder sync operations so overlapping configuration reloads cannot leave stale watchers running.
+
+- [#852](https://github.com/sdorra/content-collections/pull/852) [`a0c6620`](https://github.com/sdorra/content-collections/commit/a0c662028706a84c6134e39700b3f007a7c32465) Thanks [@sdorra](https://github.com/sdorra)! - Do not start a new watcher when a configuration reload finishes after the watch subscription was unsubscribed.
+
 ## 0.15.5
 
 ### Patch Changes
