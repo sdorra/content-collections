@@ -1,6 +1,6 @@
+import { join } from "node:path";
 import type { Watcher } from "src/watcher";
 import { afterEach, describe, expect, vi } from "vitest";
-import { join } from "node:path";
 import { z } from "zod";
 import { defineCollection, defineConfig, defineSingleton } from "../config";
 import { hiddenWorkspaceTest, workspaceTest } from "./workspace";
@@ -722,6 +722,90 @@ describe(
         }, 3000);
 
         expect(allPosts.map((p) => p.title)).toEqual(["Number Two"]);
+      },
+    );
+
+    workspaceTest(
+      "should not leave extra watchers behind when configuration reloads overlap",
+      async ({ workspaceBuilder, workspacePath, emitter }) => {
+        const workspace = workspaceBuilder /* ts */ `
+      import { defineCollection, defineConfig, defineParser } from "@content-collections/core";
+      import { z } from "zod";
+
+      const slowParser = defineParser(async (content) => {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return { title: content, content };
+      });
+
+      const posts = defineCollection({
+        name: "posts",
+        typeName: "Post",
+        directory: "sources/one",
+        include: "*.md",
+        parser: slowParser,
+        schema: z.object({
+          title: z.string(),
+          content: z.string(),
+        })
+      });
+
+      export default defineConfig({
+        content: [posts],
+      });
+    `;
+
+        workspace.file(
+          "sources/one/index.md",
+          `
+        ---
+        title: Number One
+        ---
+    `,
+        );
+
+        const { builder } = await workspace.build();
+        watcher = await workspace.watch();
+
+        let builds = 0;
+        emitter.on("builder:end", () => {
+          builds++;
+        });
+
+        const configPath = join(workspacePath, "content-collections.ts");
+        await Promise.all([
+          builder.sync("update", configPath),
+          builder.sync("update", configPath),
+        ]);
+
+        builds = 0;
+        await workspace.path("sources/one/second.md").write(`
+        ---
+        title: Number Two
+        ---
+    `);
+
+        await vi.waitFor(() => expect(builds).toBeGreaterThan(0), 3000);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const buildsBeforeUnsubscribe = builds;
+
+        await watcher.unsubscribe();
+        watcher = undefined;
+
+        builds = 0;
+        await workspace.path("sources/one/third.md").write(`
+        ---
+        title: Number Three
+        ---
+    `);
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect({
+          buildsBeforeUnsubscribe,
+          buildsAfterUnsubscribe: builds,
+        }).toEqual({
+          buildsBeforeUnsubscribe: 1,
+          buildsAfterUnsubscribe: 0,
+        });
       },
     );
   },
