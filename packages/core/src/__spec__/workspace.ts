@@ -11,6 +11,11 @@ import type { CollectionByName, GetTypeByName } from "../types";
 import { generateArrayConstName, generateSingletonConstName } from "../utils";
 import type { Watcher } from "../watcher";
 
+// matches the content-addressed configuration written by the configuration reader
+export function isCompiledConfiguration(file: string) {
+  return /^content-collection-config\.[0-9a-f]{64}\.mjs$/.test(file);
+}
+
 function isTemplateStringArray(input: any): input is TemplateStringsArray {
   // @ts-expect-error not yet typed
   return Array.isArray(input) && input.raw !== undefined;
@@ -46,14 +51,16 @@ function workspaceBuilder(directory: string, emitter: Emitter) {
     }
 
     // For string/template configurations, load the compiled config output that the builder produced.
-    const compiledConfig = join(
-      directory,
-      ".content-collections/cache",
-      defaultConfigName,
-    );
+    const cache = join(directory, ".content-collections/cache");
     try {
+      const compiledConfig = (await fs.readdir(cache)).find((file) =>
+        isCompiledConfiguration(file),
+      );
+      if (!compiledConfig) {
+        return null;
+      }
       const module = await import(
-        `${compiledConfig}?t=${Date.now()}&c=${counter}`
+        `${join(cache, compiledConfig)}?t=${Date.now()}&c=${counter}`
       );
       return module.default as AnyConfiguration;
     } catch {

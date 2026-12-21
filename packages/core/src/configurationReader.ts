@@ -40,6 +40,37 @@ function resolveCacheDir(config: string, options: Options) {
   return path.join(path.dirname(config), ".content-collections", "cache");
 }
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// removes compiled configurations of previous revisions,
+// including the legacy file without checksum
+async function removeStaleConfigurations(
+  cacheDir: string,
+  basename: string,
+  extension: string,
+  currentFile: string,
+) {
+  const pattern = new RegExp(
+    `^${escapeRegExp(basename)}(\\.[0-9a-f]{64})?${escapeRegExp(extension)}$`,
+  );
+
+  try {
+    const files = await fs.readdir(cacheDir);
+    await Promise.all(
+      files
+        .filter((file) => pattern.test(file))
+        .map((file) => path.join(cacheDir, file))
+        .filter((file) => file !== currentFile)
+        // another process could have removed the file already
+        .map((file) => fs.rm(file, { force: true })),
+    );
+  } catch {
+    // stale files are harmless, a failed cleanup must not break the build
+  }
+}
+
 // errorHandler does not make sense here:
 // because if the configuration is invalid, the program should exit
 
@@ -61,27 +92,33 @@ export function createConfigurationReader() {
     await fs.mkdir(cacheDir, { recursive: true });
 
     const outfile = path.join(cacheDir, options.configName);
+    const extension = path.extname(outfile);
+    const basename = path.basename(outfile, extension);
 
     try {
-      const configurationPaths = await compile(configurationPath, outfile);
+      // esbuild resolves relative paths against outfile, so the compiled code
+      // must be written to the same directory
+      const { code, inputPaths } = await compile(configurationPath, outfile);
 
       const hash = createHash("sha256");
-      hash.update(await fs.readFile(outfile, "utf-8"));
+      hash.update(code);
       const checksum = hash.digest("hex");
 
-      // Bun caches dynamic imports by path and ignores query strings, so import
-      // a content-addressed copy to ensure configuration reloads pick up changes.
-      const extension = path.extname(outfile);
+      // Bun caches dynamic imports by path and ignores query strings, so we
+      // import a content-addressed file to ensure reloads pick up changes.
+      // As a side effect, an unchanged configuration is not evaluated again.
       const importFile = path.join(
         cacheDir,
-        `${path.basename(outfile, extension)}.${checksum}${extension}`,
+        `${basename}.${checksum}${extension}`,
       );
-      await fs.copyFile(outfile, importFile);
+      await fs.writeFile(importFile, code);
 
       const module = await import(pathToFileURL(importFile).href);
 
+      await removeStaleConfigurations(cacheDir, basename, extension, importFile);
+
       const { content, collections, hooks, ...rest } = module.default;
-        if (!content && collections) {
+      if (!content && collections) {
         deprecated("collectionsConfigProperty");
       }
 
@@ -90,7 +127,7 @@ export function createConfigurationReader() {
         collections: content ?? collections ?? [],
         hooks: hooks ?? {},
         path: configurationPath,
-        inputPaths: configurationPaths.map((p) => path.resolve(p)),
+        inputPaths: inputPaths.map((p) => path.resolve(p)),
         generateTypes: true,
         checksum,
       };
