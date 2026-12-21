@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { createBuilder } from "../builder";
 import { defineCollection, defineConfig, defineSingleton } from "../config";
-import { workspaceTest } from "./workspace";
+import { isCompiledConfiguration, workspaceTest } from "./workspace";
 
 describe("config", () => {
   test("should fail with non existing configuration file", async () => {
@@ -561,7 +561,7 @@ describe("config", () => {
   );
 
   workspaceTest(
-    "should compile each configuration revision to a distinct importable file",
+    "should use the updated configuration after a reload",
     async ({ workspaceBuilder, workspacePath }) => {
       const source = `
         import { defineCollection, defineConfig } from "@content-collections/core";
@@ -591,7 +591,15 @@ describe("config", () => {
         Hello`,
       );
 
-      const { builder } = await workspace.build();
+      const { builder, collection } = await workspace.build();
+      expect(await collection("posts")).toHaveLength(0);
+
+      const cacheDir = join(workspacePath, ".content-collections/cache");
+      const compiledConfigs = () =>
+        fs.readdirSync(cacheDir).filter(isCompiledConfiguration);
+
+      const [initialConfig] = compiledConfigs();
+      expect(initialConfig).toBeDefined();
 
       await workspace
         .path("content-collections.ts")
@@ -604,16 +612,42 @@ describe("config", () => {
         ),
       ).toBe(true);
 
-      const cacheDir = join(workspacePath, ".content-collections/cache");
-      const compiledConfigs = fs
-        .readdirSync(cacheDir)
-        .filter(
-          (file) =>
-            file.startsWith("content-collection-config") &&
-            file.endsWith(".mjs"),
-        );
+      expect(await collection("posts")).toHaveLength(1);
 
-      expect(compiledConfigs.length).toBeGreaterThanOrEqual(2);
+      // each revision is imported from its own content-addressed file,
+      // because bun ignores query strings when caching dynamic imports
+      const reloadedConfigs = compiledConfigs();
+      expect(reloadedConfigs).toHaveLength(1);
+      expect(reloadedConfigs[0]).not.toBe(initialConfig);
+    },
+  );
+
+  workspaceTest(
+    "should remove compiled configurations of previous runs",
+    async ({ workspaceBuilder, workspacePath }) => {
+      const workspace = workspaceBuilder`
+        import { defineConfig } from "@content-collections/core";
+
+        export default defineConfig({
+          content: [],
+        });
+      `;
+
+      const cacheDir = join(workspacePath, ".content-collections/cache");
+      fs.mkdirSync(cacheDir, { recursive: true });
+      fs.writeFileSync(join(cacheDir, "content-collection-config.mjs"), "");
+      fs.writeFileSync(
+        join(cacheDir, `content-collection-config.${"a".repeat(64)}.mjs`),
+        "",
+      );
+
+      await workspace.build();
+
+      const files = fs
+        .readdirSync(cacheDir)
+        .filter((file) => file.startsWith("content-collection-config"));
+      expect(files).toHaveLength(1);
+      expect(isCompiledConfiguration(files[0]!)).toBe(true);
     },
   );
 });

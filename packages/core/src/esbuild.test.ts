@@ -1,6 +1,6 @@
 import * as bundleRequire from "bundle-require";
 import { existsSync } from "node:fs";
-import { copyFile, readFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, vi } from "vitest";
 import { tmpdirTest } from "./__tests__/tmpdir";
@@ -33,6 +33,21 @@ vi.mock("bundle-require", async (importOriginal) => {
 });
 
 describe("esbuild", () => {
+  tmpdirTest("should not write the output file", async ({ tmpdir }) => {
+    const configPath = path.join(
+      __dirname,
+      "__tests__",
+      "esbuild",
+      "simple.ts",
+    );
+    const output = path.join(tmpdir, "out.mjs");
+
+    const { code } = await compile(configPath, output);
+
+    expect(code).toContain("hello world");
+    expect(existsSync(output)).toBe(false);
+  });
+
   afterEach(() => {
     params.tsConfig = undefined;
   });
@@ -47,7 +62,8 @@ describe("esbuild", () => {
 
     const output = path.join(tmpdir, "out.mjs");
 
-    await compile(configPath, output);
+    const { code } = await compile(configPath, output);
+    await writeFile(output, code);
 
     return output;
   }
@@ -103,7 +119,8 @@ describe("esbuild", () => {
       await copyFile(source, target);
 
       const config = path.join(tmpdir, "config.mjs");
-      await compile(target, config);
+      const { code } = await compile(target, config);
+      await writeFile(config, code);
 
       const mod = await import(config);
       expect(mod.default).toBe("hello world");
@@ -136,7 +153,7 @@ describe("esbuild", () => {
     );
     const output = path.join(tmpdir, "out.mjs");
 
-    const paths = await compile(configPath, output);
+    const { inputPaths: paths } = await compile(configPath, output);
     expect(paths.map((p) => path.resolve(p))).toEqual([configPath]);
   });
 
@@ -148,7 +165,7 @@ describe("esbuild", () => {
       const imported = path.join(directory, "simple.ts");
       const output = path.join(tmpdir, "out.mjs");
 
-      const paths = await compile(configPath, output);
+      const { inputPaths: paths } = await compile(configPath, output);
       expect(paths.map((p) => path.resolve(p))).toEqual([imported, configPath]);
     },
   );

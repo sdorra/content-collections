@@ -83,7 +83,16 @@ export async function compile(configurationPath: string, outfile: string) {
     plugins: [createExternalsPlugin(configurationPath)],
     outfile,
     metafile: true,
+    write: false,
   });
 
-  return Object.keys(result.metafile.inputs);
+  const [output] = result.outputFiles;
+  if (!output) {
+    throw new Error(`esbuild produced no output for ${configurationPath}`);
+  }
+
+  return {
+    code: output.text,
+    inputPaths: Object.keys(result.metafile.inputs),
+  };
 }
