@@ -33,7 +33,7 @@
     "remark-frontmatter": "^5.0.0",
     "remark-mdx-frontmatter": "^4.0.0",
     "typescript": "^5.7.2",
-    "vite": "^8.3.8",
+    "vite": "^6.4.6",
     "wrangler": "^4.168.0"
   }
 }
