@@ -559,4 +559,61 @@ describe("config", () => {
       }
     },
   );
+
+  workspaceTest(
+    "should compile each configuration revision to a distinct importable file",
+    async ({ workspaceBuilder, workspacePath }) => {
+      const source = `
+        import { defineCollection, defineConfig } from "@content-collections/core";
+        import { z } from "zod";
+
+        const posts = defineCollection({
+          name: "posts",
+          directory: "sources/posts",
+          include: "*.md",
+          schema: z.object({
+            title: z.literal("old"),
+            content: z.string(),
+          }),
+        });
+
+        export default defineConfig({
+          content: [posts],
+        });
+      `;
+
+      const workspace = workspaceBuilder(source);
+      workspace.file(
+        "sources/posts/one.md",
+        `---
+        title: new
+        ---
+        Hello`,
+      );
+
+      const { builder } = await workspace.build();
+
+      await workspace
+        .path("content-collections.ts")
+        .write(source.replace('z.literal("old")', 'z.literal("new")'));
+
+      expect(
+        await builder.sync(
+          "update",
+          join(workspacePath, "content-collections.ts"),
+        ),
+      ).toBe(true);
+
+      const cacheDir = join(workspacePath, ".content-collections/cache");
+      const compiledConfigs = fs
+        .readdirSync(cacheDir)
+        .filter(
+          (file) =>
+            file.startsWith("content-collection-config") &&
+            file.endsWith(".mjs"),
+        );
+
+      expect(compiledConfigs.length).toBeGreaterThanOrEqual(2);
+    },
+  );
 });
