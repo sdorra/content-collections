@@ -94,6 +94,7 @@ export async function createInternalBuilder(
   let configuration = initialConfiguration;
 
   let watcher: Watcher | null = null;
+  let watching = false;
   let context = await createBuildContext({
     emitter,
     baseDirectory,
@@ -152,7 +153,9 @@ export async function createInternalBuilder(
     }
 
     if (watcher) {
-      await watcher.unsubscribe();
+      const previousWatcher = watcher;
+      watcher = null;
+      await previousWatcher.unsubscribe();
     }
 
     context = await createBuildContext({
@@ -163,13 +166,20 @@ export async function createInternalBuilder(
       configuration,
     });
 
-    if (watcher) {
-      watcher = await createWatcher(
+    if (watching) {
+      const newWatcher = await createWatcher(
         emitter,
         baseDirectory,
         configuration,
         sync,
       );
+
+      // unsubscribe may have been called while the watcher was starting
+      if (watching) {
+        watcher = newWatcher;
+      } else {
+        await newWatcher.unsubscribe();
+      }
     }
 
     return true;
@@ -186,12 +196,16 @@ export async function createInternalBuilder(
   }
 
   async function watch() {
+    watching = true;
     watcher = await createWatcher(emitter, baseDirectory, configuration, sync);
 
     return {
       unsubscribe: async () => {
-        if (watcher) {
-          await watcher.unsubscribe();
+        watching = false;
+        const currentWatcher = watcher;
+        watcher = null;
+        if (currentWatcher) {
+          await currentWatcher.unsubscribe();
         }
       },
     };
