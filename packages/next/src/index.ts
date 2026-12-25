@@ -36,12 +36,18 @@ export function createContentCollectionPlugin(pluginOptions: Options) {
   // next dev - calls next-start in a forked process
   // next-start loads next.config.js
   // process.argv are not visible by next-start
-  const isDev =
+  const isDevProcess =
     // to make this compatible with previous versions
     // check if command is NOT set (next-start) and we are in development mode
     typeof command === "undefined" && process.env.NODE_ENV === "development";
 
-  async function initialize() {
+  async function initialize(phase?: string) {
+    // other tools (e.g. storybook) load next.config.js without a command too,
+    // the phase tells them apart, but only config functions receive it
+    const isDev =
+      isDevProcess &&
+      (phase === undefined || phase === "phase-development-server");
+
     if (isBuild || isDev || isTypegen) {
       // In dev, avoid re-running in re-spawned child whose parent is PID 1
 
@@ -90,7 +96,7 @@ export function createContentCollectionPlugin(pluginOptions: Options) {
       // so we have to return a function as well, a promise which resolves to a
       // function would not be called by next.js
       return async (phase, defaults) => {
-        await initialize();
+        await initialize(phase);
         return nextConfig(phase, defaults);
       };
     }
