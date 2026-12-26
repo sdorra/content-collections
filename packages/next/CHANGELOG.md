@@ -1,5 +1,11 @@
 # @content-collections/next
 
+## 0.2.14
+
+### Patch Changes
+
+- [#856](https://github.com/sdorra/content-collections/pull/856) [`2500fce`](https://github.com/sdorra/content-collections/commit/2500fce6e0c04935a2ca3310be1fcf60177ab157) Thanks [@sshr666](https://github.com/sshr666)! - Do not start the dev build and watcher if next.config functions are called with a phase other than the dev server phase
+
 ## 0.2.13
 
 ### Patch Changes
