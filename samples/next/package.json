@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@content-collections/core": "0.15.6",
-    "@content-collections/next": "0.2.13",
+    "@content-collections/next": "0.2.14",
     "next": "16.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
