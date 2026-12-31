@@ -48,6 +48,8 @@ export type TransformedCollection = AnyContent & {
   documents: Array<any>;
 };
 
+type DocumentAccess = Pick<Context, "documents" | "transformedDocuments">;
+
 export type ErrorType = "Validation" | "Configuration" | "Transform" | "Result";
 
 export class TransformError extends Error {
@@ -86,6 +88,31 @@ function formatValidationErrorMessage(
     // and we enforce object as root type
     .map((issue) => `- ${issue.path}: ${issue.message}`)
     .join("\n");
+}
+
+// Parallel joins can form cycles across branches, even when neither
+// transform is on the other's call stack.
+function createJoinTracker() {
+  const dependencies = new Map<string, Set<string>>();
+  return (from: string, to: string) => {
+    const joined = dependencies.get(from) ?? new Set<string>();
+    if (joined.has(to)) return;
+
+    const reachable = new Set([to]);
+    for (const current of reachable) {
+      if (current === from) {
+        throw new TransformError(
+          "Configuration",
+          `Circular transformed join from ${from} to ${to}`,
+        );
+      }
+      for (const next of dependencies.get(current) ?? []) {
+        reachable.add(next);
+      }
+    }
+    joined.add(to);
+    dependencies.set(from, joined);
+  };
 }
 
 export function createTransformer(
@@ -188,7 +215,7 @@ export function createTransformer(
   }
 
   function createContext(
-    collections: Array<TransformedCollection>,
+    access: DocumentAccess,
     collection: TransformedCollection,
     cache: Cache,
   ): CollectionContext<unknown> | SingletonContext<unknown> {
@@ -196,16 +223,7 @@ export function createTransformer(
       ? dirname(collection.filePath)
       : collection.directory;
     const base: Context<unknown> = {
-      documents: (source) => {
-        const resolved = collections.find((c) => c.name === source.name);
-        if (!resolved) {
-          throw new TransformError(
-            "Configuration",
-            `Collection ${source.name} not found, do you have registered it in your configuration?`,
-          );
-        }
-        return resolved.documents.map((doc) => doc.document);
-      },
+      ...access,
       cache: cache.cacheFn,
       collection: {
         name: collection.name,
@@ -236,13 +254,13 @@ export function createTransformer(
   }
 
   async function transformDocument(
-    collections: Array<TransformedCollection>,
+    access: DocumentAccess,
     collection: TransformedCollection,
     transform: (data: any, context: CollectionContext<unknown> | SingletonContext<unknown>) => any,
     doc: any,
   ) {
     const cache = cacheManager.cache(collection.name, doc.document._meta.path);
-    const context = createContext(collections, collection, cache);
+    const context = createContext(access, collection, cache);
     try {
       const document = isSingleton(collection)
         ? await transform(doc.document, context as SingletonContext<unknown>)
@@ -281,7 +299,7 @@ export function createTransformer(
   }
 
   async function transformCollection(
-    collections: Array<TransformedCollection>,
+    access: DocumentAccess,
     collection: TransformedCollection,
   ) {
     const transform = collection.transform;
@@ -294,11 +312,10 @@ export function createTransformer(
       ) => any;
 
       const docs = collection.documents.map((doc) =>
-        limit(() => transformDocument(collections, collection, typedTransform, doc)),
+        limit(() => transformDocument(access, collection, typedTransform, doc)),
       );
 
       const transformed = await Promise.all(docs);
-      await cacheManager.flush();
       // document might be undefined if an error occurred
       return transformed.filter(isDefined);
     }
@@ -332,21 +349,64 @@ export function createTransformer(
     );
     const collections = await Promise.all(promises);
 
-    for (const collection of collections) {
-      const documents = await transformCollection(collections, collection);
-      collection.documents = await validateDocuments(collection, documents);
+    // Keep the parsed documents available to synchronous schema reads.
+    // Only the transformed results are shared between dependent collections.
+    const results = new Map<
+      TransformedCollection,
+      Promise<TransformedCollection>
+    >();
+    const trackJoin = createJoinTracker();
 
-      if (isSingleton(collection)) {
-        
-        if (collection.documents.length === 0) {
-          emitter.emit("transformer:singleton-warning", {
-            collection,
-          });
-        }
+    function lookup(source: AnyContent) {
+      const resolved = collections.find((c) => c.name === source.name);
+      if (!resolved) {
+        throw new TransformError(
+          "Configuration",
+          `Collection ${source.name} not found, do you have registered it in your configuration?`,
+        );
       }
+      return resolved;
     }
 
-    return collections;
+    function resolve(collection: TransformedCollection) {
+      let result = results.get(collection);
+      if (!result) {
+        result = run(collection);
+        results.set(collection, result);
+      }
+      return result;
+    }
+
+    async function run(
+      collection: TransformedCollection,
+    ): Promise<TransformedCollection> {
+      const access: DocumentAccess = {
+        documents: (source) =>
+          lookup(source).documents.map((doc) => doc.document),
+        transformedDocuments: async (source) => {
+          const target = lookup(source);
+          trackJoin(collection.name, target.name);
+          const result = await resolve(target);
+          return result.documents.map((doc) => doc.document);
+        },
+      };
+      const documents = await transformCollection(access, collection);
+      const validated = await validateDocuments(collection, documents);
+      if (isSingleton(collection) && validated.length === 0) {
+        emitter.emit("transformer:singleton-warning", { collection });
+      }
+      return { ...collection, documents: validated };
+    }
+
+    const transformed = [];
+    for (const collection of collections) {
+      transformed.push(await resolve(collection));
+    }
+    // Concurrent joins share the same cache mapping file.
+    if (collections.some((collection) => collection.transform)) {
+      await cacheManager.flush();
+    }
+    return transformed;
   };
 }
 
