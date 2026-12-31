@@ -75,10 +75,28 @@ export type SkippedSignal = {
   reason?: string;
 };
 
+type TransformOutput<TSchema, TResult> = [TResult] extends [never]
+  ? TSchema
+  : Exclude<Awaited<TResult>, SkippedSignal>;
+
+// Static imports are still references until the generated module is loaded.
+type GetTransformedDocument<TSource extends AnyContent> =
+  TSource extends AnyContent
+    ? TransformOutput<
+        GetSchema<TSource>,
+        ReturnType<NonNullable<TSource["transform"]>>
+      >
+    : never;
+
 export type Context<TSchema = unknown> = {
+  /** Read the parsed documents before their transform runs. */
   documents<TSource extends AnyContent>(
     source: TSource,
   ): Array<GetSchema<TSource>>;
+  /** Wait for a source's transform and read its validated, non-skipped documents. */
+  transformedDocuments<TSource extends AnyContent>(
+    source: TSource,
+  ): Promise<Array<GetTransformedDocument<TSource>>>;
   cache: CacheFn;
   /**
    * @deprecated Use `CollectionContext["collection"]` in collection transforms.
@@ -251,9 +269,7 @@ export function defineCollection<
   TParser extends ConfiguredParser = "frontmatter",
   TSchema = Schema<TParser, TShape>,
   TTransformResult = never,
-  TDocument = [TTransformResult] extends [never]
-    ? Schema<TParser, TShape>
-    : Exclude<Awaited<TTransformResult>, SkippedSignal>,
+  TDocument = TransformOutput<Schema<TParser, TShape>, TTransformResult>,
   TResult = TDocument extends Serializable
     ? Collection<
         TName,
@@ -306,9 +322,7 @@ export function defineSingleton<
   TParser extends ConfiguredParser = "frontmatter",
   TSchema = Schema<TParser, TShape>,
   TTransformResult = never,
-  TDocument = [TTransformResult] extends [never]
-    ? Schema<TParser, TShape>
-    : Exclude<Awaited<TTransformResult>, SkippedSignal>,
+  TDocument = TransformOutput<Schema<TParser, TShape>, TTransformResult>,
   TResult = TDocument extends Serializable
     ? Singleton<
         TName,

@@ -66,7 +66,7 @@ const posts = defineCollection({
 
 ## Access other collections
 
-The `transform` function can access other collections using the `documents` function of the `context` object. The function requires a collection reference as parameter and returns an array of documents for that collection. But keep in mind the returned document are not transformed, they have the shape as defined in the schema of the referenced collection.
+Use `documents(authors)` to read documents that match the schema of the `authors` collection. This synchronous call returns the same fields regardless of the order of the collections in your configuration.
 
 Example:
 
@@ -81,15 +81,17 @@ const authors = defineCollection({
 
 const posts = defineCollection({
   // ...
-  transform: async (doc, { documents }) => {
-    const author = await documents(authors).find(
+  transform: (doc, { documents }) => {
+    const author = documents(authors).find(
       (a) => a.ref === doc.author
     );
+    if (!author) throw new Error(`Unknown author ${doc.author}`);
     return {
       ...doc,
       author: author.displayName
     };
   },
+});
 ```
 
 For a complete example have a look at the [Join collections](#join-collections) example.
@@ -100,6 +102,34 @@ For a complete example have a look at the [Join collections](#join-collections) 
   refer to [Access sibling documents](#access-sibling-documents) for more
   information.
 </Callout>
+
+### Join transformed documents
+
+Use `await transformedDocuments(authors)` when you need fields computed by the `authors` transform.
+For example, you can build a display name once per author and reuse it across posts.
+
+```ts
+const authors = defineCollection({
+  // ...
+  schema: z.object({ ref: z.string(), name: z.string() }),
+  transform: ({ ref, name }) => ({ ref, displayName: name.toUpperCase() }),
+});
+
+const posts = defineCollection({
+  // ...
+  transform: async (doc, { transformedDocuments }) => {
+    const people = await transformedDocuments(authors);
+    const author = people.find((person) => person.ref === doc.author);
+    if (!author) throw new Error(`Unknown author ${doc.author}`);
+    return { ...doc, author: author.displayName };
+  },
+});
+```
+
+The result uses the inferred return type of the transform and excludes skipped or invalid documents.
+When the source has no transform, the result uses its schema.
+The build transforms each source once, even when several documents request it concurrently.
+If two collections need each other's transformed results, use `documents` for one side to break the cycle.
 
 ## Static Imports
 
